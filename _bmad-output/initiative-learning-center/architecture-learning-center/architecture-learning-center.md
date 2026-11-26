@@ -235,7 +235,7 @@ flowchart LR
 
 ## Deferred
 
-- CI provider and approved non-production deployment target; resolve before closing the application-foundation epic.
+- CI provider, required checks, approved non-production preview target, secret handling, and named deployment owner remain unresolved; see the [ticket 5.5 decision record](../../../docs/planning/5-5-ci-and-preview-environment.md). Resolve before closing the application-foundation epic.
 - Production hosting provider, data region, network topology, deployment and rollback, backups, monitoring, alerting, incident response, and named operational owner.
 - Organization-approved sign-in provider, employee identifier, role matrix, retention, audit period, data classification, and cross-region handling.
 - SharePoint integration method, least-privilege permissions, per-user access verification, deletion/unpublishing signals, and synchronization cadence.

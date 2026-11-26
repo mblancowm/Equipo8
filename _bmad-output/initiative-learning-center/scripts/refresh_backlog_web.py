@@ -20,7 +20,13 @@ TICKET_SCRIPT = REPO_ROOT / "_bmad" / "method" / "scripts" / "tickets.py"
 BACKLOG_HTML = INITIATIVE / "backlog-review.html"
 RISK_LABELS = {"high": "Riesgo alto", "medium": "Riesgo medio", "low": "Riesgo bajo"}
 TYPE_LABELS = {"story": "Historia", "spike": "Spike"}
-STATE_LABELS = {"done": "Completado", "backlog": "En backlog", "planned": "Planificado"}
+STATE_LABELS = {
+    "done": "Completado",
+    "backlog": "En backlog",
+    "planned": "Planificado",
+    "in-progress": "En progreso",
+    "review": "En revisión",
+}
 READINESS_BY_BUCKET = {
     "ready_to_refine": "Listo para refinar",
     "ready_to_start": "Listo para iniciar",
@@ -224,6 +230,25 @@ def ticket_page_path(ticket: dict) -> str:
     return f"tickets/{ticket['epic']}/tickets/{filename}"
 
 
+def find_plan_path(ticket: dict, source_path: Path | None) -> str | None:
+    if source_path:
+        candidate = source_path.with_name(source_path.stem + "-plan.md")
+        if candidate.is_file():
+            return candidate.relative_to(INITIATIVE).as_posix()
+
+    ticket_dir = INITIATIVE / "tickets" / ticket["epic"] / "tickets"
+    expected_id = int(ticket["id"])
+    for candidate in sorted(ticket_dir.glob("*-plan.md")):
+        content = candidate.read_text(encoding="utf-8")
+        frontmatter = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", content, re.S)
+        if not frontmatter:
+            continue
+        ticket_match = re.search(r"^ticket:\s*[\"']?(\d+)[\"']?\s*$", frontmatter.group(1), re.M)
+        if ticket_match and int(ticket_match.group(1)) == expected_id:
+            return candidate.relative_to(INITIATIVE).as_posix()
+    return None
+
+
 def linked_refs(values: list, ticket: dict, by_ref: dict[str, dict], epic_titles: dict[str, str]) -> str:
     if not values:
         return "<p>Ninguna registrada.</p>"
@@ -309,6 +334,10 @@ def make_ticket_page(ticket: dict, ticket_toml: dict, by_ref: dict[str, dict], e
         status = "Listo para desarrollo"
     elif status == "done":
         status = "Completado"
+    elif status == "in-progress":
+        status = "En progreso"
+    elif status in ("in-review", "built"):
+        status = "En revisión"
     badges = [
         f'<span class="badge">{escape(TYPE_LABELS.get(ticket.get("type"), ticket.get("type", "Ticket")))}</span>',
         f'<span class="badge {escape(ticket.get("risk", ""))}">{escape(RISK_LABELS.get(ticket.get("risk"), "Riesgo sin definir"))}</span>',
@@ -392,12 +421,12 @@ def refresh() -> tuple[int, int]:
         ticket["waiting_on"] = next_item.get("waiting_on", [])
         if next_item.get("blocks"):
             ticket["blocks"] = next_item["blocks"]
-        if ticket.get("file"):
-            source_path = INITIATIVE / "tickets" / ticket["epic"] / "tickets" / ticket["file"]
-            plan_path = source_path.with_name(source_path.stem + "-plan.md")
-            ticket["plan"] = plan_path.relative_to(INITIATIVE).as_posix() if plan_path.is_file() else None
-        else:
-            ticket["plan"] = None
+        source_path = (
+            INITIATIVE / "tickets" / ticket["epic"] / "tickets" / ticket["file"]
+            if ticket.get("file")
+            else None
+        )
+        ticket["plan"] = find_plan_path(ticket, source_path)
         ticket["webPage"] = ticket_page_path(ticket)
         tickets.append(ticket)
 
