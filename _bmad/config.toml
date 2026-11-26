@@ -1,3 +1,9 @@
 [core]
 project_name = "Equipo8"
 output_folder = "{project-root}/_bmad-output"
+communication_language = "Spanish"
+document_output_language = "English"
+
+[modules.bmm]
+planning_artifacts = "{project-root}/_bmad-output/initiative-learning-center"
+implementation_artifacts = "{project-root}/_bmad-output/initiative-learning-center/implementation-artifacts"
