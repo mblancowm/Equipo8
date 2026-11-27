@@ -24,42 +24,42 @@ context:
 
 ## Goal
 
-Record the approved delivery choices for ticket 5.5, or clearly list each unresolved approval and its accountable owner. The repository has no configured CI or preview deployment, and no provider or target may be selected by assumption.
+Record the Product Owner-approved CI choices, define local interaction testing for the current POC, and list deferred hosted-preview decisions with their accountable owners. Do not select or deploy a hosted target by assumption.
 
 ## Evidence and Decision Boundaries
 
 - `_bmad-output/initiative-learning-center/README.md` states there is no configured CI, branch protection, pull-request template, or merge policy. The repository has no workflow, pipeline, or preview/deployment configuration files.
-- Root `package.json` provides `typecheck` and `build:web`; `README.md` documents these and local SQLite checks. They are candidate CI checks only until the repository owner approves the required set.
+- Harun approved GitHub Actions as the CI provider and approved frozen install, typecheck, web build, SQLite migration, and FTS5 smoke checks. Repository owner Marcos Blanco is aware; confirm repository Actions policy and workflow permissions when configuring CI.
 - Architecture requires secrets and environment-specific settings to come from environment variables and commits only `.env.example`. No CI credential or deployment secret is configured.
 - West Monroe's [hosting request and deployment guidance](https://howto.westmonroe.com/a/2072887-how-to-get-your-ai-solution-hosted-and-deployed) describes request, AI/engineering review, configuration after approval, and deployment through West Monroe Cloud for eligible AI solutions. It does not confirm that this Learning Center project qualifies, name a CI provider, or approve a preview target.
 - Production hosting, region, and access remain separate organizational decisions under architecture AD-10 and the foundation epic.
 
 ## Decision Record
 
-Create `docs/planning/5-5-ci-and-preview-environment.md` with an evidence-backed status table covering:
+Record GitHub Actions and the five approved CI checks in the decision record. Define per-developer local interaction tests from the commands already documented in `README.md`: frozen install, local SQLite migration, API and web servers on loopback, scaffold route refresh, and proxied health check. Each developer uses a separate ignored SQLite database and synthetic data.
 
-- CI provider and required repository checks; owner: repository owner. Until approved, keep provider and required-check set unresolved. List the existing `typecheck` and `build:web` scripts as candidates, not requirements.
-- Non-production preview target and hosting approval; owner: Operations. West Monroe Cloud is only a possible request path if its hosting team confirms applicability and approves this project.
-- Secret storage, injection, and deployment credential scope; owners: repository owner and Operations. Record the approved mechanism or the open decision; never include secret values.
-- Named deployment owner and release responsibility; owner: Operations. Record the individual or leave the role-level owner unresolved until Operations names one.
-
-Do not configure CI, create or store credentials, submit a hosting request, deploy the application, or enable production data as part of this spike. Add a link to the decision record beside the deferred CI and preview item in the architecture spine. Set the generated backlog view to show ticket 5.5 in progress and assigned to Harun.
+Defer a shared hosted preview until the application is finalized. West Monroe Cloud is a possible future request path, subject to eligibility and review by Operations. Deployment secrets and the named deployment/rollback owner remain unresolved until then. Do not create CI credentials, submit a hosting request, deploy the app, or enable production data as part of ticket 5.5. Add a link to the decision record beside the deferred delivery-environment item in the architecture spine. Keep ticket 5.6 blocked on the future hosted-preview decisions and show ticket 5.5 assigned to Harun in the generated backlog.
 
 ## Implementation Notes
 
 This is a documentation-only spike with no application code changes, so the automatic route is oneshot. Risk remains high because an incorrect CI, secret-handling, or hosting assumption could expose internal application data.
 
-- Added the decision record with repository and internal hosting evidence; no project CI or preview choice is represented as approved.
+- Added the decision record with repository and internal hosting evidence. GitHub Actions and the initial check set are approved by the Product Owner; hosted preview is deferred.
 - Linked the decision record from the architecture's deferred delivery-environment item. The hosting guidance is recorded only as a possible request path pending eligibility and approval.
-- Kept ticket 5.6 blocked on the CI, check, target, secret, and deployment-owner decisions that remain open.
+- Recorded per-developer local interaction testing for the current POC and deferred shared hosting until the application is finalized.
+- Kept ticket 5.6 blocked for its hosted-deployment scope on future preview eligibility, secret handling, and deployment-owner decisions. Its 5.5 prerequisite is met in review; the open decision is distinct from an unmet ticket dependency. The current POC can continue with local interaction testing and approved CI checks.
 - Added plan lookup by ticket number in the plan frontmatter so spikes without a separate story Markdown file still link to their plan from the backlog card.
 
 ## Plan Change Log
+
+- 2026-11-27: Harun, Product Owner, approved GitHub Actions and the initial five checks; selected per-developer local execution for POC interaction testing and deferred a shared preview until the application is finalized.
 
 ## Review Triage Log
 
 - Quick review reported that 5.5 status and assignment were absent because its `file` is null. The generated payload already contains `status: in-progress`, `state: in-progress`, and `assignee: Harun`; these fields come from `tickets.py status`. The concrete gap was that file-less tickets received no plan link. Added a plan-frontmatter lookup keyed by ticket number and confirmed the 5.5 card now links to its plan. No other actionable finding remained.
 - Second quick review after the fix returned no findings and confirmed the 5.5 card opens the linked plan.
+- Follow-up review found 5.6's unresolved hosted-preview question was not explicit about blocking its hosted-deployment scope. Updated the question to call it a blocking decision and distinguish it from the 5.5 prerequisite; the generated ticket view will show both separately.
+- Follow-up review after the wording change returned no findings and confirmed the hosted-preview decision is distinct from unmet ticket dependencies.
 
 ## Verification
 
@@ -72,4 +72,6 @@ This is a documentation-only spike with no application code changes, so the auto
 **Manual checks:**
 
 - The decision record labels each choice as approved or unresolved, names the accountable owner, and distinguishes the West Monroe Cloud request path from project approval.
-- The 5.5 HTML card links to an existing HTML view that shows `En progreso` and `Harun`; every backlog card opens an HTML ticket view.
+- The 5.5 HTML card links to an existing HTML view that shows `Preparación: En progreso`, `Estado: En revisión`, and `Harun`; every backlog card opens an HTML ticket view.
+- The decision record reproduces the README's local commands, loopback URLs, per-developer SQLite boundary, and synthetic-data constraint; it records shared hosting as deferred rather than approved.
+- Ticket 5.6's HTML view states that its hosted-deployment decision is blocking while its 5.5 prerequisite is met in review; “Ninguna registrada” under pending ticket dependencies does not mean the open hosted decision is resolved.
