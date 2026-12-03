@@ -3,7 +3,7 @@ title: "Confirm approved CI and preview environment"
 type: chore
 ticket: 5
 created: 2026-11-26
-status: built
+status: done
 baseline_revision: ddc4db89aa5d949ad9b15c7a3dd76e0a68497781
 route: oneshot
 route_source: auto
@@ -47,12 +47,13 @@ This is a documentation-only spike with no application code changes, so the auto
 - Added the decision record with repository and internal hosting evidence. GitHub Actions and the initial check set are approved by the Product Owner; hosted preview is deferred.
 - Linked the decision record from the architecture's deferred delivery-environment item. The hosting guidance is recorded only as a possible request path pending eligibility and approval.
 - Recorded per-developer local interaction testing for the current POC and deferred shared hosting until the application is finalized.
-- Kept ticket 5.6 blocked for its hosted-deployment scope on future preview eligibility, secret handling, and deployment-owner decisions. Its 5.5 prerequisite is met in review; the open decision is distinct from an unmet ticket dependency. The current POC can continue with local interaction testing and approved CI checks.
+- Kept ticket 5.6 blocked for its hosted-deployment scope on future preview eligibility, secret handling, and deployment-owner decisions. Its 5.5 prerequisite is complete; the open decision is distinct from an unmet ticket dependency. The current POC can continue with local interaction testing and approved CI checks.
 - Added plan lookup by ticket number in the plan frontmatter so spikes without a separate story Markdown file still link to their plan from the backlog card.
 
 ## Plan Change Log
 
 - 2026-11-27: Harun, Product Owner, approved GitHub Actions and the initial five checks; selected per-developer local execution for POC interaction testing and deferred a shared preview until the application is finalized.
+- 2026-12-03: Harun, Product Owner, marked ticket 5.5 complete after reviewing the approved CI choices and local interaction runbook.
 
 ## Review Triage Log
 
@@ -72,6 +73,6 @@ This is a documentation-only spike with no application code changes, so the auto
 **Manual checks:**
 
 - The decision record labels each choice as approved or unresolved, names the accountable owner, and distinguishes the West Monroe Cloud request path from project approval.
-- The 5.5 HTML card links to an existing HTML view that shows `Preparación: En progreso`, `Estado: En revisión`, and `Harun`; every backlog card opens an HTML ticket view.
+- The 5.5 HTML card links to an existing HTML view that shows `Completado` and `Harun`; every backlog card opens an HTML ticket view.
 - The decision record reproduces the README's local commands, loopback URLs, per-developer SQLite boundary, and synthetic-data constraint; it records shared hosting as deferred rather than approved.
 - Ticket 5.6's HTML view states that its hosted-deployment decision is blocking while its 5.5 prerequisite is met in review; “Ninguna registrada” under pending ticket dependencies does not mean the open hosted decision is resolved.
