@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev:api": "bun run --filter @equipo8/api dev",
-    "dev:web": "bun run --filter @equipo8/web dev",
+    "dev:web": "bun --bun run --filter @equipo8/web dev",
     "build:web": "bun run --filter @equipo8/web build",
     "db:migrate": "bun run --filter @equipo8/api db:migrate",
     "db:fts5-smoke": "bun run --filter @equipo8/api db:fts5-smoke",

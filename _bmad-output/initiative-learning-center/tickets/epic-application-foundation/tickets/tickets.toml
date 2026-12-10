@@ -65,6 +65,7 @@ type = "story"
 title = "Configure the approved CI and preview path"
 description = "Adds the approved repository checks and non-production deployment path after repository and Operations owners settle their requirements."
 verify = "The approved checks run against the application baseline and an authorized non-production deployment is manually verified."
+unknown = "Blocking decision for the hosted-deployment scope: when the application is ready for a shared preview, what target, deployment-secret mechanism, and named deployment/rollback owner will Operations approve? The current POC continues with per-developer local interaction testing and the approved CI checks; do not deploy until the future hosted path is approved."
 covers = ["R1"]
 after = [5]
 hitl = true
