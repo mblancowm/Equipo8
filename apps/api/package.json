@@ -12,7 +12,8 @@
   "dependencies": {
     "@equipo8/contracts": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.19"
+    "hono": "4.13.19",
+    "openid-client": "6.9.1"
   },
   "devDependencies": {
     "drizzle-kit": "0.31.11"

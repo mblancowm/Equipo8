@@ -1,6 +1,6 @@
 # Equipo 8 Learning Center
 
-Local application scaffold for the Learning Center. This development baseline uses synthetic data only and requires no credentials.
+Local Learning Center development app with local username/password accounts for development. It uses synthetic identities and data only.
 
 ## Supported development platform
 
@@ -24,7 +24,7 @@ bun install --frozen-lockfile
 
 ## Local database
 
-The SQLite database is created at `.local-data/learning-center.sqlite` by default. The directory is ignored by Git. No catalog or employee tables are created by this scaffold; the canonical `LearningItem` model belongs to ticket 5.7.
+The SQLite database is created at `.local-data/learning-center.sqlite` by default. The directory is ignored by Git. The local account table stores salted password hashes; catalog and employee tables are not part of this identity story.
 
 Apply the checked-in Drizzle migrations to a fresh local database:
 
@@ -60,19 +60,21 @@ bun run dev:api
 bun run dev:web
 ```
 
-Both development servers bind to `127.0.0.1`. The API listens on port 3001 and the Vike/Vite web server listens on port 5173 by default. The web server proxies `/api/v1` to the API; the browser uses only origin-relative API paths.
+The API listens on port 3001 and the Vike/Vite web server listens on port 5173 by default. For Microsoft sign-in, open the app through `http://localhost:5173` so the browser returns to the same local host after the Entra callback. The web server proxies `/api/v1` to the API; the browser uses only origin-relative API paths.
 
 Verify the health response through the web proxy:
 
 ```sh
-curl -i http://127.0.0.1:5173/api/v1/health
+curl -i http://localhost:5173/api/v1/health
 ```
 
-The expected response is HTTP 200 with exactly `{"status":"ok"}`. Open `http://127.0.0.1:5173/app/scaffold-check` directly and refresh it to verify nested-route handling and browser-side health-contract parsing.
+The expected response is HTTP 200 with exactly `{"status":"ok"}`. Open `http://localhost:5173/app/scaffold-check` directly and refresh it to verify nested-route handling and browser-side health-contract parsing.
 
 ## Configuration
 
-No environment variables are required. `.env.example` lists optional local port and database-path overrides. Copy it to `.env` at the repository root only when changing defaults; do not put credentials or local data in the repository.
+Local username/password access is opt-in and works only when the API is not running in production. Copy `.env.example` to `.env`, set `LEARNING_CENTER_LOCAL_AUTH_ENABLED=true`, then run `bun run db:migrate`. Open the sign-in page and choose **Crear cuenta / Sign up**. Usernames are case-insensitive and may contain 3–32 letters, numbers, dots, underscores, or hyphens; passwords must be at least 8 characters. Accounts persist in the local SQLite database. Existing demo credentials in `LEARNING_CENTER_LOCAL_USERNAME` and `LEARNING_CENTER_LOCAL_PASSWORD` remain optional for compatibility. Keep `.env` ignored; never commit credentials or real employee data. Sessions use an HttpOnly, SameSite=Strict cookie, expire after eight hours, and are kept in memory, so they expire when the API restarts. Local accounts are not company identities and do not grant access to employee data. Microsoft sign-in remains a separate option.
+
+Microsoft Entra sign-in uses the team's existing company Microsoft accounts; it does not create user accounts or request access to protected company data. To enable it, configure the Learning Center app registration in the company tenant and set the tenant ID, app-registration client ID, exact callback URL, and client secret in the API environment. Store the secret only in the ignored local `.env` file or an approved secret store; never commit or send it in chat. The callback URL must end in `/api/v1/auth/microsoft/callback`; the local example is `http://localhost:5173/api/v1/auth/microsoft/callback`. Register it under the Web platform in Entra. The web dev server forwards this callback to the API and returns the browser to the sign-in page. With any missing or invalid value, SSO stays disabled and creates no session. The API uses the tenant-specific OIDC authority and requests only the `openid` sign-in scope. It does not call Microsoft Graph or SharePoint, store provider tokens, or send credentials to the browser. The opaque application session is held in memory until the validated ID token expires or the API restarts. Signing out clears the Learning Center session; it does not sign the user out of Microsoft in other apps.
 
 ## Shared API contracts
 

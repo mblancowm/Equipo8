@@ -44,6 +44,12 @@ class _ArgumentParser(argparse.ArgumentParser):
 
 
 _PARAMETER = r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*"
+_GO_STYLE_VARIABLE = re.compile(r"\{\{\s*\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*\}\}")
+
+
+def _normalize_go_style_variables(content: str) -> str:
+    """Accept the installed BMAD skill form `{{.name}}` alongside Jinja variables."""
+    return _GO_STYLE_VARIABLE.sub(r"{{ \1 }}", content)
 
 
 def _hash_bytes(content: bytes) -> str:
@@ -468,6 +474,10 @@ class _RenderContext:
         self._source_names = source_names
         self.variables = {
             "config": _ConfigTable(central, central, "config", self),
+            "communication_language": _Derived(lambda: self.variables["config"].core.communication_language),
+            "document_output_language": _Derived(lambda: self.variables["config"].core.document_output_language),
+            "planning_artifacts": _Derived(lambda: self.variables["config"].modules.bmm.planning_artifacts),
+            "implementation_artifacts": _Derived(lambda: self.variables["config"].modules.bmm.implementation_artifacts),
             "workflow": _CustomizationTable(
                 None if defaults is None else defaults.get("workflow", {}),
                 customization.get("workflow", {}),
@@ -546,7 +556,10 @@ def _render_sources(sources: dict[str, str], skill_dir: Path, context: _RenderCo
     """Render every source as a Jinja2 template against the context; return the non-empty outputs."""
     # Skill sources name their bundled non-Markdown files (scripts, assets)
     # through {skill-root}; those stay in the installed skill directory.
-    bound = {name: content.replace("{skill-root}", skill_dir.as_posix()) for name, content in sources.items()}
+    bound = {
+        name: _normalize_go_style_variables(content.replace("{skill-root}", skill_dir.as_posix()))
+        for name, content in sources.items()
+    }
     environment = jinja2.Environment(
         loader=_SourceLoader(bound),
         undefined=jinja2.StrictUndefined,
